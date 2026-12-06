@@ -40,13 +40,13 @@ final class Updater {
         checking = true
         defer { checking = false }
         do {
-            var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(repo)/releases/latest")!)
-            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            request.setValue("Snipdot-Updater", forHTTPHeaderField: "User-Agent")
-            request.timeoutInterval = 20
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-            let release = try JSONDecoder().decode(Release.self, from: data)
+            let release: Release
+            do {
+                release = try await latestFromAPI()
+            } catch {
+                // The API allows only 60 requests/hour per IP (shared IPs like VPNs hit it); the web page has no such limit.
+                release = try await latestFromWeb()
+            }
             let latest = release.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
 
             guard Self.isVersion(latest, newerThan: currentVersion) else {
@@ -61,6 +61,31 @@ final class Updater {
                 Toast.show(String(localized: "Could not check for updates"), symbol: "exclamationmark.triangle.fill")
             }
         }
+    }
+
+    private func latestFromAPI() async throws -> Release {
+        var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(repo)/releases/latest")!)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("Snipdot-Updater", forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 20
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode(Release.self, from: data)
+    }
+
+    /// github.com/<repo>/releases/latest redirects to .../releases/tag/vX.Y.Z; the DMG name follows build.sh's convention.
+    private func latestFromWeb() async throws -> Release {
+        var request = URLRequest(url: URL(string: "https://github.com/\(repo)/releases/latest")!)
+        request.httpMethod = "HEAD"
+        request.timeoutInterval = 20
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200, let final = http.url,
+              final.path.contains("/releases/tag/") else { throw URLError(.badServerResponse) }
+        let tag = final.lastPathComponent
+        let version = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+        let dmg = URL(string: "https://github.com/\(repo)/releases/download/\(tag)/Snipdot-\(version).dmg")!
+        return Release(tag_name: tag, body: nil, html_url: final,
+                       assets: [Release.Asset(name: dmg.lastPathComponent, browser_download_url: dmg)])
     }
 
     static func isVersion(_ a: String, newerThan b: String) -> Bool {
