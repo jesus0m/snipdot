@@ -1,0 +1,117 @@
+/* Overlay */
+"Drag to capture an area" = "Arrastra para capturar un área";
+"Click a window" = "Clic en una ventana";
+"Esc to cancel" = "Esc para cancelar";
+
+/* Actions */
+"Capture Area" = "Capturar área";
+"Capture Screen" = "Capturar pantalla";
+"Capture Text (OCR)" = "Capturar texto (OCR)";
+"Capture & Pin" = "Capturar y fijar";
+"Reopen Last Capture" = "Reabrir última captura";
+
+/* Tools */
+"Select & Move" = "Seleccionar y mover";
+"Arrow" = "Flecha";
+"Line" = "Línea";
+"Rectangle" = "Rectángulo";
+"Ellipse" = "Elipse";
+"Pen" = "Lápiz";
+"Highlighter" = "Resaltador";
+"Text" = "Texto";
+"Step Counter" = "Contador de pasos";
+"Pixelate" = "Pixelar";
+"Crop" = "Recortar";
+
+/* Backgrounds */
+"Aurora" = "Aurora";
+"Sunset" = "Atardecer";
+"Ocean" = "Océano";
+"Mint" = "Menta";
+"Graphite" = "Grafito";
+"Snow" = "Nieve";
+
+/* Errors */
+"No display available to capture." = "No hay ninguna pantalla disponible para capturar.";
+"The window could not be found." = "No se ha encontrado la ventana.";
+
+/* Editor */
+"Cancel" = "Cancelar";
+"Apply Crop" = "Aplicar recorte";
+"Undo (⌘Z)" = "Deshacer (⌘Z)";
+"Redo (⇧⌘Z)" = "Rehacer (⇧⌘Z)";
+"Copy text (OCR)" = "Copiar texto (OCR)";
+"Pin to screen (⌘P)" = "Fijar en pantalla (⌘P)";
+"Save to Folder" = "Guardar en la carpeta";
+"Save As…" = "Guardar como…";
+"Save (⌘S) · Save As (⇧⌘S)" = "Guardar (⌘S) · Guardar como (⇧⌘S)";
+"Copy" = "Copiar";
+"Copy to clipboard (⌘C)" = "Copiar al portapapeles (⌘C)";
+"Drag into any app" = "Arrastra a cualquier app";
+"Custom color" = "Color personalizado";
+"Thin" = "Fino";
+"Medium" = "Medio";
+"Thick" = "Grueso";
+"No Background" = "Sin fondo";
+"Background" = "Fondo";
+"Type…" = "Escribe…";
+
+/* Feedback */
+"Copied to clipboard" = "Copiado al portapapeles";
+"Saved to %@" = "Guardado en %@";
+"Saved" = "Guardado";
+"No capture yet" = "Aún no hay capturas";
+"Could not open the image" = "No se ha podido abrir la imagen";
+"No image on the clipboard" = "No hay ninguna imagen en el portapapeles";
+"No text found" = "No se ha encontrado texto";
+"Text copied" = "Texto copiado";
+"Vistazo needs Screen Recording permission" = "Vistazo necesita permiso de grabación de pantalla";
+"Enable Vistazo in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app." = "Activa Vistazo en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema, y vuelve a abrir la app.";
+"Open System Settings" = "Abrir Ajustes del Sistema";
+
+/* Pin */
+"Drag to move · Scroll to resize · Double-click or Esc to close" = "Arrastra para mover · Desplaza para cambiar el tamaño · Doble clic o Esc para cerrar";
+"Edit" = "Editar";
+"Opacity" = "Opacidad";
+"Close" = "Cerrar";
+
+/* Menus */
+"Open Image…" = "Abrir imagen…";
+"Edit Clipboard Image" = "Editar imagen del portapapeles";
+"Settings…" = "Ajustes…";
+"About Vistazo" = "Acerca de Vistazo";
+"Quit Vistazo" = "Salir de Vistazo";
+"Hide Vistazo" = "Ocultar Vistazo";
+"Free and open source screenshot tool.\ngithub.com/jesus0m/vistazo" = "Herramienta de capturas gratuita y de código abierto.\ngithub.com/jesus0m/vistazo";
+"Undo" = "Deshacer";
+"Redo" = "Rehacer";
+"Cut" = "Cortar";
+"Paste" = "Pegar";
+"Select All" = "Seleccionar todo";
+"Window" = "Ventana";
+"Minimize" = "Minimizar";
+
+/* Settings */
+"Vistazo Settings" = "Ajustes de Vistazo";
+"Shortcuts" = "Atajos";
+"After capturing" = "Después de capturar";
+"Open the editor" = "Abrir el editor";
+"Copy to clipboard" = "Copiar al portapapeles";
+"Save to folder" = "Guardar en la carpeta";
+"Play shutter sound" = "Sonido de obturador";
+"Close the editor after copying" = "Cerrar el editor al copiar";
+"Saving" = "Guardado";
+"Folder" = "Carpeta";
+"Choose…" = "Elegir…";
+"Format" = "Formato";
+"General" = "General";
+"Launch at login" = "Abrir al iniciar sesión";
+"Free and open source. No accounts, no tracking." = "Gratis y de código abierto. Sin cuentas ni rastreo.";
+"Screen Recording permission needed" = "Se necesita permiso de grabación de pantalla";
+"Vistazo captures your screen locally. Nothing leaves your Mac. After enabling it, relaunch the app." = "Vistazo captura tu pantalla en local. Nada sale de tu Mac. Después de activarlo, reinicia la app.";
+"Grant Access" = "Dar acceso";
+"Relaunch" = "Reiniciar";
+"This shortcut is already used by another app" = "Otra app ya usa este atajo";
+"Press keys…" = "Pulsa las teclas…";
+"Record Shortcut" = "Grabar atajo";
+"Remove shortcut" = "Quitar atajo";
