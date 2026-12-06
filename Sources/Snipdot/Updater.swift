@@ -1,4 +1,5 @@
 import AppKit
+import Security
 
 /// Checks GitHub Releases for a newer version and installs it in place (download DMG → replace app → relaunch).
 @MainActor
@@ -123,6 +124,8 @@ final class Updater {
             defer { Task { try? await Self.run("/usr/bin/hdiutil", ["detach", mount.path, "-force"]) } }
             try await Self.run("/usr/bin/ditto", [mount.appendingPathComponent("Snipdot.app").path, staged.path])
             try await Self.run("/usr/bin/codesign", ["--verify", "--deep", "--strict", staged.path])
+            // Only accept an update signed by the same identity as the running app.
+            try Self.verifySameSigner(staged)
 
             guard FileManager.default.isWritableFile(atPath: parent) else {
                 NSWorkspace.shared.open(dmg)
@@ -144,6 +147,23 @@ final class Updater {
             Toast.show(String(localized: "The update failed. Opening the download page…"), symbol: "exclamationmark.triangle.fill")
             NSWorkspace.shared.open(fallback)
         }
+    }
+
+    /// Checks that `url` satisfies the running app's designated requirement (same bundle id and signing certificate).
+    private static func verifySameSigner(_ url: URL) throws {
+        func check(_ status: OSStatus) throws {
+            guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+        }
+        var me: SecCode?
+        try check(SecCodeCopySelf([], &me))
+        var meStatic: SecStaticCode?
+        try check(SecCodeCopyStaticCode(me!, [], &meStatic))
+        var requirement: SecRequirement?
+        try check(SecCodeCopyDesignatedRequirement(meStatic!, [], &requirement))
+        var candidate: SecStaticCode?
+        try check(SecStaticCodeCreateWithPath(url as CFURL, [], &candidate))
+        let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate | kSecCSCheckNestedCode)
+        try check(SecStaticCodeCheckValidity(candidate!, flags, requirement))
     }
 
     private static func run(_ tool: String, _ args: [String]) async throws {
