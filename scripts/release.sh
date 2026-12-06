@@ -11,7 +11,14 @@ VERSION="$(cat VERSION)"
 SIGNING_DIR="${SIGNING_DIR:-$(cd .. && pwd)/snipdot-signing}"
 KEYCHAIN="$SIGNING_DIR/signing.keychain-db"
 [ -f "$KEYCHAIN" ] || { echo "Signing keychain not found at $KEYCHAIN"; exit 1; }
-security unlock-keychain -p "${SIGN_KEYCHAIN_PASSWORD:-snipdot}" "$KEYCHAIN"
+PASSWORD_FILE="$SIGNING_DIR/keychain-password.txt"
+if [ -n "${SIGN_KEYCHAIN_PASSWORD:-}" ]; then
+  security unlock-keychain -p "$SIGN_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+elif [ -f "$PASSWORD_FILE" ]; then
+  security unlock-keychain -p "$(cat "$PASSWORD_FILE")" "$KEYCHAIN"
+else
+  security unlock-keychain "$KEYCHAIN"   # prompts for the password
+fi
 
 SIGN_KEYCHAIN="$KEYCHAIN" SIGN_IDENTITY="Snipdot Release Signing" VERSION="$VERSION" ./scripts/build.sh
 
