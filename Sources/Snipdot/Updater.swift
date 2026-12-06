@@ -88,6 +88,18 @@ final class Updater {
                        assets: [Release.Asset(name: dmg.lastPathComponent, browser_download_url: dmg)])
     }
 
+    /// Release notes are Markdown; NSAlert shows plain text.
+    static func plainText(fromMarkdown md: String) -> String {
+        md.components(separatedBy: "\n").map { line in
+            var l = line.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "`", with: "")
+            while l.hasPrefix("#") { l.removeFirst() }
+            if l.hasPrefix("- ") { l = "• " + l.dropFirst(2) }
+            // [text](url) → text
+            l = l.replacingOccurrences(of: #"\[([^\]]+)\]\([^)]+\)"#, with: "$1", options: .regularExpression)
+            return l.trimmingCharacters(in: .whitespaces)
+        }.joined(separator: "\n")
+    }
+
     static func isVersion(_ a: String, newerThan b: String) -> Bool {
         let pa = a.split(separator: ".").map { Int($0) ?? 0 }
         let pb = b.split(separator: ".").map { Int($0) ?? 0 }
@@ -112,7 +124,7 @@ final class Updater {
         alert.messageText = String(localized: "Snipdot \(version) is available")
         var info = String(localized: "You have version \(currentVersion).")
         if let notes = release.body?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
-            info += "\n\n" + String(notes.prefix(600))
+            info += "\n\n" + String(Self.plainText(fromMarkdown: notes).prefix(600))
         }
         alert.informativeText = info
         alert.addButton(withTitle: String(localized: "Install and Relaunch"))
