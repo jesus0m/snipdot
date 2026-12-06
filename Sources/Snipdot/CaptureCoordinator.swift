@@ -201,8 +201,8 @@ final class CaptureCoordinator {
     }
 
     private func ensurePermission() async -> Bool {
+        // checkPermission already makes macOS show its own prompt once if access is missing.
         if await ScreenCapturer.checkPermission() { return true }
-        if ScreenCapturer.requestPermission() { return true }
         showPermissionAlert()
         return false
     }
@@ -210,11 +210,16 @@ final class CaptureCoordinator {
     private func showPermissionAlert() {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = String(localized: "Vistazo needs Screen Recording permission")
-        alert.informativeText = String(localized: "Enable Vistazo in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app.")
+        alert.messageText = String(localized: "Snipdot needs Screen Recording permission")
+        alert.informativeText = String(localized: "Enable Snipdot in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app.")
         alert.addButton(withTitle: String(localized: "Open System Settings"))
+        alert.addButton(withTitle: String(localized: "Relaunch"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        if alert.runModal() == .alertFirstButtonReturn { ScreenCapturer.openPrivacySettings() }
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: ScreenCapturer.openPrivacySettings()
+        case .alertSecondButtonReturn: AppRelauncher.relaunch()
+        default: break
+        }
     }
 
     private func report(_ error: Error) {

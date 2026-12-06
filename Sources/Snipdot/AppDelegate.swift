@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "Vistazo")
+            let image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "Snipdot")
             image?.isTemplate = true
             button.image = image
         }
@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let defaults = UserDefaults.standard
         Task {
-            let granted = await ScreenCapturer.checkPermission()
+            let granted = ScreenCapturer.hasPermission
             if !defaults.bool(forKey: "didOnboard") || !granted {
                 defaults.set(true, forKey: "didOnboard")
                 SettingsWindowController.shared.show()
@@ -79,11 +79,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let settings = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
-        let about = NSMenuItem(title: String(localized: "About Vistazo"), action: #selector(showAbout), keyEquivalent: "")
+        let about = NSMenuItem(title: String(localized: "About Snipdot"), action: #selector(showAbout), keyEquivalent: "")
         about.target = self
         menu.addItem(about)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: String(localized: "Quit Vistazo"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: String(localized: "Quit Snipdot"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     @objc private func captureArea() { later { CaptureCoordinator.shared.captureArea(.edit) } }
@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
-            .credits: NSAttributedString(string: String(localized: "Free and open source screenshot tool.\ngithub.com/jesus0m/vistazo"),
+            .credits: NSAttributedString(string: String(localized: "Free and open source screenshot tool.\ngithub.com/jesus0m/snipdot"),
                                          attributes: [.font: NSFont.systemFont(ofSize: 11),
                                                       .foregroundColor: NSColor.secondaryLabelColor]),
         ])
@@ -117,12 +117,12 @@ enum MainMenu {
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: String(localized: "About Vistazo"), action: #selector(AppDelegate.showAbout), keyEquivalent: "")
+        appMenu.addItem(withTitle: String(localized: "About Snipdot"), action: #selector(AppDelegate.showAbout), keyEquivalent: "")
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: String(localized: "Settings…"), action: #selector(AppDelegate.openSettings), keyEquivalent: ",")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: String(localized: "Hide Vistazo"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(withTitle: String(localized: "Quit Vistazo"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: String(localized: "Hide Snipdot"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: String(localized: "Quit Snipdot"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
 

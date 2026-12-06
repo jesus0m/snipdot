@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "Vistazo",
+    name: "Snipdot",
     defaultLocalization: "en",
     platforms: [.macOS(.v26)],
     targets: [
         .executableTarget(
-            name: "Vistazo",
-            path: "Sources/Vistazo",
+            name: "Snipdot",
+            path: "Sources/Snipdot",
             swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [
                 .linkedFramework("Carbon"),

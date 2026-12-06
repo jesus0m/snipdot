@@ -65,8 +65,8 @@
 "No image on the clipboard" = "No hay ninguna imagen en el portapapeles";
 "No text found" = "No se ha encontrado texto";
 "Text copied" = "Texto copiado";
-"Vistazo needs Screen Recording permission" = "Vistazo necesita permiso de grabación de pantalla";
-"Enable Vistazo in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app." = "Activa Vistazo en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema, y vuelve a abrir la app.";
+"Snipdot needs Screen Recording permission" = "Snipdot necesita permiso de grabación de pantalla";
+"Enable Snipdot in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen the app." = "Activa Snipdot en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema, y vuelve a abrir la app.";
 "Open System Settings" = "Abrir Ajustes del Sistema";
 
 /* Pin */
@@ -79,10 +79,10 @@
 "Open Image…" = "Abrir imagen…";
 "Edit Clipboard Image" = "Editar imagen del portapapeles";
 "Settings…" = "Ajustes…";
-"About Vistazo" = "Acerca de Vistazo";
-"Quit Vistazo" = "Salir de Vistazo";
-"Hide Vistazo" = "Ocultar Vistazo";
-"Free and open source screenshot tool.\ngithub.com/jesus0m/vistazo" = "Herramienta de capturas gratuita y de código abierto.\ngithub.com/jesus0m/vistazo";
+"About Snipdot" = "Acerca de Snipdot";
+"Quit Snipdot" = "Salir de Snipdot";
+"Hide Snipdot" = "Ocultar Snipdot";
+"Free and open source screenshot tool.\ngithub.com/jesus0m/snipdot" = "Herramienta de capturas gratuita y de código abierto.\ngithub.com/jesus0m/snipdot";
 "Undo" = "Deshacer";
 "Redo" = "Rehacer";
 "Cut" = "Cortar";
@@ -92,7 +92,7 @@
 "Minimize" = "Minimizar";
 
 /* Settings */
-"Vistazo Settings" = "Ajustes de Vistazo";
+"Snipdot Settings" = "Ajustes de Snipdot";
 "Shortcuts" = "Atajos";
 "After capturing" = "Después de capturar";
 "Open the editor" = "Abrir el editor";
@@ -108,7 +108,7 @@
 "Launch at login" = "Abrir al iniciar sesión";
 "Free and open source. No accounts, no tracking." = "Gratis y de código abierto. Sin cuentas ni rastreo.";
 "Screen Recording permission needed" = "Se necesita permiso de grabación de pantalla";
-"Vistazo captures your screen locally. Nothing leaves your Mac. After enabling it, relaunch the app." = "Vistazo captura tu pantalla en local. Nada sale de tu Mac. Después de activarlo, reinicia la app.";
+"Snipdot captures your screen locally. Nothing leaves your Mac. After enabling it, relaunch the app." = "Snipdot captura tu pantalla en local. Nada sale de tu Mac. Después de activarlo, reinicia la app.";
 "Grant Access" = "Dar acceso";
 "Relaunch" = "Reiniciar";
 "This shortcut is already used by another app" = "Otra app ya usa este atajo";

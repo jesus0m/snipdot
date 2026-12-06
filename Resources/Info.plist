@@ -10,17 +10,17 @@
 		<string>es</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Vistazo</string>
+	<string>Snipdot</string>
 	<key>CFBundleExecutable</key>
-	<string>Vistazo</string>
+	<string>Snipdot</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.jesus0m.vistazo</string>
+	<string>io.github.jesus0m.snipdot</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Vistazo</string>
+	<string>Snipdot</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -36,7 +36,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Vistazo contributors. MIT License.</string>
+	<string>© 2026 Snipdot contributors. MIT License.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

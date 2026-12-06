@@ -21,7 +21,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
                               backing: .buffered, defer: false)
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.title = "Vistazo"
+        window.title = "Snipdot"
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 820, height: 480)
         window.tabbingMode = .disallowed

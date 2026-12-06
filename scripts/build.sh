@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds Vistazo.app (universal) and a DMG installer into ./dist
+# Builds Snipdot.app (universal) and a DMG installer into ./dist
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION="${VERSION:-$(cat VERSION)}"
 BUILD="${BUILD:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
-APP_NAME="Vistazo"
+APP_NAME="Snipdot"
 DIST="dist"
 APP="$DIST/$APP_NAME.app"
 ARCHS="${ARCHS:-arm64 x86_64}"

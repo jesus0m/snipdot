@@ -8,7 +8,7 @@ enum Exporter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        return "Vistazo \(formatter.string(from: date)).\(format.fileExtension)"
+        return "Snipdot \(formatter.string(from: date)).\(format.fileExtension)"
     }
 
     static func data(_ image: CGImage, scale: CGFloat, format: ImageFormat) -> Data? {
@@ -65,7 +65,7 @@ enum Exporter {
     }
 
     static func temporaryFile(_ image: CGImage, scale: CGFloat) throws -> URL {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Vistazo", isDirectory: true)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Snipdot", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent(fileName(format: .png))
         try write(image, scale: scale, format: .png, to: url)

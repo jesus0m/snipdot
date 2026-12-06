@@ -145,7 +145,7 @@ final class HotKeyCenter {
     @ObservationIgnored private var refs: [EventHotKeyRef] = []
     @ObservationIgnored private var installed = false
     @ObservationIgnored private var suspendCount = 0
-    private let signature: OSType = 0x5653_545A // "VSTZ"
+    private let signature: OSType = 0x534E_5044 // "SNPD"
 
     func install() {
         guard !installed else { return }

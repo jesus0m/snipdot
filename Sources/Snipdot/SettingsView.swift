@@ -13,7 +13,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         if window == nil {
             let host = NSHostingController(rootView: SettingsView())
             let window = NSWindow(contentViewController: host)
-            window.title = String(localized: "Vistazo Settings")
+            window.title = String(localized: "Snipdot Settings")
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.setContentSize(NSSize(width: 540, height: 660))
             window.isReleasedWhenClosed = false
@@ -89,12 +89,12 @@ struct SettingsView: View {
                         .resizable()
                         .frame(width: 52, height: 52)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: "Vistazo \(version)").font(.headline)
+                        Text(verbatim: "Snipdot \(version)").font(.headline)
                         Text("Free and open source. No accounts, no tracking.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
-                        Link(destination: URL(string: "https://github.com/jesus0m/vistazo")!) {
-                            Text(verbatim: "github.com/jesus0m/vistazo")
+                        Link(destination: URL(string: "https://github.com/jesus0m/snipdot")!) {
+                            Text(verbatim: "github.com/jesus0m/snipdot")
                         }
                         .font(.callout)
                     }
@@ -104,9 +104,9 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 500, minHeight: 560)
-        .task { hasPermission = await ScreenCapturer.checkPermission() }
         .onReceive(timer) { _ in
-            if !hasPermission { Task { hasPermission = await ScreenCapturer.checkPermission() } }
+            // Only the silent check here: ScreenCaptureKit calls would re-open the system prompt in a loop.
+            if !hasPermission { hasPermission = ScreenCapturer.hasPermission }
             launchAtLogin = SMAppService.mainApp.status == .enabled
         }
     }
@@ -119,7 +119,7 @@ struct SettingsView: View {
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Screen Recording permission needed").font(.headline)
-                    Text("Vistazo captures your screen locally. Nothing leaves your Mac. After enabling it, relaunch the app.")
+                    Text("Snipdot captures your screen locally. Nothing leaves your Mac. After enabling it, relaunch the app.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -159,14 +159,7 @@ struct SettingsView: View {
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
-    private func relaunch() {
-        let path = Bundle.main.bundlePath
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/sh")
-        task.arguments = ["-c", "sleep 0.6; /usr/bin/open \"$0\"", path]
-        try? task.run()
-        NSApp.terminate(nil)
-    }
+    private func relaunch() { AppRelauncher.relaunch() }
 }
 
 /// Click, then press the key combination you want.
@@ -242,5 +235,17 @@ struct ShortcutRecorder: View {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         HotKeyCenter.shared.resume()
+    }
+}
+
+@MainActor
+enum AppRelauncher {
+    static func relaunch() {
+        let path = Bundle.main.bundlePath
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", "sleep 0.6; /usr/bin/open \"$0\"", path]
+        try? task.run()
+        NSApp.terminate(nil)
     }
 }

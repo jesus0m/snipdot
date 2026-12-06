@@ -69,7 +69,7 @@ enum ScreenCapturer {
         }
     }
 
-    /// Captures every connected display at native resolution, excluding Vistazo's own windows.
+    /// Captures every connected display at native resolution, excluding Snipdot's own windows.
     static func captureDisplays(only screens: [NSScreen] = NSScreen.screens) async throws -> [FrozenScreen] {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let ownApps = content.applications.filter { $0.processID == getpid() }

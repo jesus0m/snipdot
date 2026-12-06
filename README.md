@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Vistazo icon">
+  <img src="docs/icon.png" width="128" alt="Snipdot icon">
 </p>
 
-<h1 align="center">Vistazo</h1>
+<h1 align="center">Snipdot</h1>
 
 <p align="center">
   <b>A free, open-source screenshot & annotation tool for macOS — built with Liquid Glass.</b><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jesus0m/vistazo/releases/latest"><b>⬇︎ Download the latest .dmg</b></a>
+  <a href="https://github.com/jesus0m/snipdot/releases/latest"><b>⬇︎ Download the latest .dmg</b></a>
   ·
   <a href="#español">Español</a>
 </p>
@@ -63,33 +63,33 @@
 
 ## Install
 
-1. Download `Vistazo-x.y.z.dmg` from [Releases](https://github.com/jesus0m/vistazo/releases/latest) and drag **Vistazo** into **Applications**.
-2. Vistazo isn't notarized by Apple (it's a free project without a paid developer account), so the first time macOS will block it. Either:
+1. Download `Snipdot-x.y.z.dmg` from [Releases](https://github.com/jesus0m/snipdot/releases/latest) and drag **Snipdot** into **Applications**.
+2. Snipdot isn't notarized by Apple (it's a free project without a paid developer account), so the first time macOS will block it. Either:
    - open **System Settings → Privacy & Security** and click **Open Anyway**, or
-   - run `xattr -dr com.apple.quarantine /Applications/Vistazo.app`
+   - run `xattr -dr com.apple.quarantine /Applications/Snipdot.app`
 3. Grant **Screen & System Audio Recording** permission when asked, then relaunch.
 
-> **Updating?** macOS ties the screen-recording permission to the app's signature. After installing a new version, remove the old *Vistazo* entry in *Privacy & Security → Screen & System Audio Recording* and grant it again.
+> **Updating?** macOS ties the screen-recording permission to the app's signature. After installing a new version, remove the old *Snipdot* entry in *Privacy & Security → Screen & System Audio Recording* and grant it again.
 
 Requires **macOS 26 Tahoe or later** (Apple Silicon and Intel).
 
 ## Build from source
 
 ```bash
-git clone https://github.com/jesus0m/vistazo.git
-cd vistazo
-./scripts/build.sh          # → dist/Vistazo.app and dist/Vistazo-x.y.z.dmg
+git clone https://github.com/jesus0m/snipdot.git
+cd snipdot
+./scripts/build.sh          # → dist/Snipdot.app and dist/Snipdot-x.y.z.dmg
 ```
 
 Needs Xcode 26+. Set `SIGN_IDENTITY="<your certificate>"` to sign with a stable identity (keeps the screen permission across rebuilds), or `ARCHS=arm64` for a faster local build. `swift build` alone compiles the executable for quick iteration.
 
 ## Privacy
 
-Everything happens on your Mac. Vistazo makes no network requests, has no analytics and stores only your preferences (in `UserDefaults`).
+Everything happens on your Mac. Snipdot makes no network requests, has no analytics and stores only your preferences (in `UserDefaults`).
 
 ## Contributing
 
-Issues and pull requests are welcome. The code is small and organised by feature in `Sources/Vistazo/`:
+Issues and pull requests are welcome. The code is small and organised by feature in `Sources/Snipdot/`:
 `ScreenCapturer` (ScreenCaptureKit), `SelectionOverlay` (area/window picker), `EditorModel` + `Annotation` + `AnnotationCanvas` (editor), `HotKeys` (global shortcuts), `SettingsView`.
 
 ## License
@@ -100,7 +100,7 @@ Issues and pull requests are welcome. The code is small and organised by feature
 
 ## Español
 
-**Vistazo** es una herramienta de capturas de pantalla para macOS gratuita y de código abierto, con interfaz Liquid Glass.
+**Snipdot** es una herramienta de capturas de pantalla para macOS gratuita y de código abierto, con interfaz Liquid Glass.
 
 - Captura de área (con lupa y medidas), de ventana con un clic, de pantalla completa y de texto (OCR)
 - Editor con flechas, líneas, rectángulos, elipses, lápiz, resaltador, texto, contadores numerados, pixelado y recorte
@@ -109,4 +109,4 @@ Issues and pull requests are welcome. The code is small and organised by feature
 - Atajos globales configurables, sin permisos de accesibilidad
 - App de barra de menús, nativa y ligera. Sin cuentas, sin rastreo, sin red.
 
-**Instalación:** descarga el `.dmg` desde [Releases](https://github.com/jesus0m/vistazo/releases/latest), arrastra Vistazo a Aplicaciones y, la primera vez, ve a *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente* (la app no está notarizada). Luego concede el permiso de *Grabación de pantalla* y reinicia la app.
+**Instalación:** descarga el `.dmg` desde [Releases](https://github.com/jesus0m/snipdot/releases/latest), arrastra Snipdot a Aplicaciones y, la primera vez, ve a *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente* (la app no está notarizada). Luego concede el permiso de *Grabación de pantalla* y reinicia la app.
