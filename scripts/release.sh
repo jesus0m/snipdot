@@ -27,6 +27,8 @@ NOTES_FILE="docs/release-notes/$TAG.md"
 NOTES_ARGS=(--generate-notes)
 [ -f "$NOTES_FILE" ] && NOTES_ARGS=(--notes-file "$NOTES_FILE")
 
-gh release create "$TAG" "dist/Snipdot-$VERSION.dmg" "dist/Snipdot-$VERSION.dmg.sha256" \
+# Also publish a copy with a stable name so github.com/.../releases/latest/download/Snipdot.dmg always works.
+cp "dist/Snipdot-$VERSION.dmg" dist/Snipdot.dmg
+gh release create "$TAG" "dist/Snipdot-$VERSION.dmg" "dist/Snipdot-$VERSION.dmg.sha256" dist/Snipdot.dmg \
   --target "$(git rev-parse HEAD)" --title "Snipdot $VERSION" "${NOTES_ARGS[@]}" --latest
 echo "✓ Released $TAG"
