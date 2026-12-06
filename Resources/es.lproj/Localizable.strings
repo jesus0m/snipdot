@@ -153,3 +153,19 @@
 "Skip This Version" = "Saltar esta versión";
 "Downloading update…" = "Descargando actualización…";
 "The update failed. Opening the download page…" = "La actualización ha fallado. Abriendo la página de descarga…";
+
+/* Frames */
+"Frame" = "Marco";
+"No Frame" = "Sin marco";
+"Window" = "Ventana";
+"Window (Dark)" = "Ventana (oscura)";
+"Browser" = "Navegador";
+"Browser (Dark)" = "Navegador (oscuro)";
+"Phone" = "Móvil";
+"Edit Title…" = "Editar título…";
+"Edit Address…" = "Editar dirección…";
+"Title shown in the frame" = "Título que se muestra en el marco";
+"Address shown in the frame" = "Dirección que se muestra en el marco";
+"Untitled" = "Sin título";
+
+"OK" = "Aceptar";

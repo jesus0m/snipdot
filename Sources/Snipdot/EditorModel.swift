@@ -99,6 +99,8 @@ final class EditorModel {
         didSet { updateSelection { if $0.kind.isRedaction { $0.redact = redactStyle } } }
     }
     var backdrop: BackdropStyle?
+    var frame: FrameStyle?
+    var frameTitle = ""
     var selectedID: UUID?
     var editingTextID: UUID?
     var draft: Annotation?
@@ -144,9 +146,21 @@ final class EditorModel {
         (max(36, min(imageSize.width, imageSize.height) * 0.09)).rounded()
     }
 
+    /// Transparent margin around a frame without a background, so its shadow isn't cut off.
+    var outerPadding: CGFloat {
+        if backdrop != nil { return backdropPadding }
+        return frame != nil ? 40 : 0
+    }
+
+    var framedSize: CGSize {
+        guard let frame else { return imageSize }
+        let i = frame.insets(for: imageSize)
+        return CGSize(width: imageSize.width + i.leading + i.trailing, height: imageSize.height + i.top + i.bottom)
+    }
+
     var contentSize: CGSize {
-        guard backdrop != nil else { return imageSize }
-        return CGSize(width: imageSize.width + backdropPadding * 2, height: imageSize.height + backdropPadding * 2)
+        let f = framedSize
+        return CGSize(width: f.width + outerPadding * 2, height: f.height + outerPadding * 2)
     }
 
     var selected: Annotation? {
@@ -157,7 +171,7 @@ final class EditorModel {
     var canUndo: Bool { _ = historyVersion; return !undoStack.isEmpty }
     var canRedo: Bool { _ = historyVersion; return !redoStack.isEmpty }
 
-    var isPristine: Bool { annotations.isEmpty && backdrop == nil && undoStack.isEmpty }
+    var isPristine: Bool { annotations.isEmpty && backdrop == nil && frame == nil && undoStack.isEmpty }
 
     private var nextCounter: Int {
         (annotations.filter { $0.kind == .counter }.map(\.number).max() ?? 0) + 1

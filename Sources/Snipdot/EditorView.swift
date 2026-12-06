@@ -22,10 +22,10 @@ struct EditorView: View {
             GeometryReader { geo in
                 let content = model.contentSize
                 let zoom = max(0.05, min(1, geo.size.width / content.width, geo.size.height / content.height))
-                BackdropContainer(style: model.backdrop, padding: model.backdropPadding, zoom: zoom) {
+                BackdropContainer(model: model, zoom: zoom) {
                     AnnotationCanvas(model: model, zoom: zoom, interactive: true)
                 }
-                .shadow(color: .black.opacity(model.backdrop == nil ? 0.22 : 0.12), radius: 14, y: 5)
+                .shadow(color: .black.opacity(model.backdrop == nil && model.frame == nil ? 0.22 : model.backdrop == nil ? 0 : 0.12), radius: 14, y: 5)
                 .frame(width: geo.size.width, height: geo.size.height)
             }
             .padding(EdgeInsets(top: 74, leading: 28, bottom: 86, trailing: 28))
@@ -102,6 +102,7 @@ struct EditorView: View {
                 HStack(spacing: 10) {
                     if showsRedactStyles { redactPicker } else { palette }
                     widthPicker
+                    frameMenu
                     backdropMenu
                 }
             }
@@ -268,6 +269,45 @@ struct EditorView: View {
         .padding(.horizontal, 6)
         .frame(height: 40)
         .glassEffect(.regular, in: .capsule)
+    }
+
+    private var frameMenu: some View {
+        Menu {
+            Picker(selection: Binding(get: { model.frame }, set: { value in
+                withAnimation(.snappy) { model.frame = value }
+            })) {
+                Text("No Frame").tag(FrameStyle?.none)
+                Divider()
+                ForEach(FrameStyle.allCases) { style in
+                    Text(verbatim: style.title).tag(Optional(style))
+                }
+            } label: {
+                Text("Frame")
+            }
+            .pickerStyle(.inline)
+            if model.frame?.hasTitle == true {
+                Divider()
+                Button(model.frame?.isBrowser == true ? String(localized: "Edit Address…") : String(localized: "Edit Title…")) {
+                    let browser = model.frame?.isBrowser == true
+                    if let text = TextPrompt.ask(browser ? String(localized: "Address shown in the frame") : String(localized: "Title shown in the frame"),
+                                                 initial: model.frameTitle,
+                                                 placeholder: browser ? "example.com" : String(localized: "Untitled")) {
+                        model.frameTitle = text
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "macwindow")
+                .font(.system(size: 14, weight: .medium))
+                .frame(width: 40, height: 40)
+                .foregroundStyle(model.frame == nil ? Color.primary : Color.accentColor)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .glassEffect(.regular, in: .circle)
+        .help(Text("Frame"))
     }
 
     private var backdropMenu: some View {

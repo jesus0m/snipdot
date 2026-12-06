@@ -39,6 +39,7 @@
   - Hold **⇧** to snap angles / draw squares, arrow keys to nudge
   - Unlimited undo / redo
   - Optional gradient **background** for beautiful shareable screenshots
+  - **Mockup frames**: wrap a capture in a macOS window, a browser window (with your own address) or a phone, light or dark (press **F** to cycle)
 - **Global shortcuts you can reassign** (Carbon hot keys — no Accessibility permission needed)
 - Copy, save (PNG/JPEG with correct Retina DPI), *Save As…*, or drag the thumbnail into any app
 - Menu-bar app, tiny and native (Swift + SwiftUI + ScreenCaptureKit). English & Spanish.
@@ -120,7 +121,7 @@ Snipdot is and will stay free. If it saves you time, you can [buy me a coffee on
 
 - Captura de área (con lupa y medidas), de ventana con un clic, de pantalla completa y de texto (OCR)
 - Editor con flechas, líneas, rectángulos, elipses, lápiz, resaltador, texto, contadores numerados, pixelado y recorte
-- Todo se puede mover, redimensionar y recolorear; deshacer/rehacer ilimitado; fondos degradados para compartir
+- Todo se puede mover, redimensionar y recolorear; deshacer/rehacer ilimitado; fondos degradados para compartir; **marcos** de ventana, navegador o móvil (tecla **F**)
 - Vista previa flotante tras cada captura, repetir la última área, cuentagotas de color, historial y lectura de QR
 - Desenfocar, pixelar o tapar en negro, pincel de desenfoque y foco (spotlight)
 - Fijar capturas flotando sobre todas las ventanas

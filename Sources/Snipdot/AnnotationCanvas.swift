@@ -156,17 +156,21 @@ struct AnnotationCanvas: View {
 
 /// Optional gradient background around the screenshot ("beautify").
 struct BackdropContainer<Content: View>: View {
-    let style: BackdropStyle?
-    let padding: CGFloat
+    let model: EditorModel
     let zoom: CGFloat
     @ViewBuilder let content: Content
 
     var body: some View {
-        if let style {
+        if let frame = model.frame {
+            let framed = FrameChrome(style: frame, title: model.frameTitle, imageSize: model.imageSize, zoom: zoom) { content }
+                .shadow(color: .black.opacity(0.35), radius: 18 * zoom, y: 8 * zoom)
+                .padding(model.outerPadding * zoom)
+            if let style = model.backdrop { framed.background(style.gradient) } else { framed }
+        } else if let style = model.backdrop {
             content
                 .clipShape(RoundedRectangle(cornerRadius: 10 * zoom, style: .continuous))
                 .shadow(color: .black.opacity(0.35), radius: 18 * zoom, y: 8 * zoom)
-                .padding(padding * zoom)
+                .padding(model.outerPadding * zoom)
                 .background(style.gradient)
         } else {
             content
@@ -179,7 +183,7 @@ struct ExportView: View {
     let model: EditorModel
 
     var body: some View {
-        BackdropContainer(style: model.backdrop, padding: model.backdropPadding, zoom: 1) {
+        BackdropContainer(model: model, zoom: 1) {
             AnnotationCanvas(model: model, zoom: 1, interactive: false)
         }
         .frame(width: model.contentSize.width, height: model.contentSize.height)
@@ -190,7 +194,7 @@ extension EditorModel {
     /// Final image with annotations (and backdrop) baked in, at the capture's native resolution.
     func renderedImage() -> CGImage {
         endTextEditing()
-        if annotations.isEmpty && backdrop == nil { return baseImage }
+        if annotations.isEmpty && backdrop == nil && frame == nil { return baseImage }
         let renderer = ImageRenderer(content: ExportView(model: self))
         renderer.scale = scale
         renderer.isOpaque = false

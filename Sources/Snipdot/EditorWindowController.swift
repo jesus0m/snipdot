@@ -124,6 +124,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         default: break
         }
 
+        if flags.isEmpty, key == "f" {
+            // Cycle: no frame → each frame style → no frame.
+            let all = FrameStyle.allCases
+            let next: FrameStyle? = model.frame.flatMap { all.firstIndex(of: $0) }.map { $0 + 1 < all.count ? all[$0 + 1] : nil } ?? all.first
+            withAnimation(.snappy(duration: 0.28)) { model.frame = next }
+            return true
+        }
         if flags.isEmpty, let char = key.first, let tool = Tool.allCases.first(where: { $0.shortcutKey == char }) {
             withAnimation(.snappy(duration: 0.28)) { model.tool = tool }
             return true
