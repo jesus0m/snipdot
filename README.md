@@ -10,13 +10,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jesus0m/snipdot/releases/latest"><b>⬇︎ Download the latest .dmg</b></a>
+  <a href="https://github.com/jesus0m/snipdot/releases/latest/download/Snipdot.dmg"><b>⬇︎ Download the latest .dmg</b></a>
+  ·
+  <a href="https://snipdot.olivathedev.com">Website</a>
   ·
   <a href="#español">Español</a>
 </p>
 
 <p align="center">
   <a href="https://ko-fi.com/olivathedev"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/editor.png" width="860" alt="The Snipdot editor with an arrow, a rectangle, numbered steps and the blur brush">
 </p>
 
 ---
@@ -43,6 +49,19 @@
 - **Global shortcuts you can reassign** (Carbon hot keys — no Accessibility permission needed)
 - Copy, save (PNG/JPEG with correct Retina DPI), *Save As…*, or drag the thumbnail into any app
 - Menu-bar app, tiny and native (Swift + SwiftUI + ScreenCaptureKit). English & Spanish.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="68%"><img src="docs/screenshots/frame-browser.png" alt="A capture exported inside a browser frame"></td>
+    <td><img src="docs/screenshots/settings.png" alt="Snipdot settings: shortcuts and what happens after a capture"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Mockup frames: window, browser or phone (press <b>F</b> in the editor)</sub></td>
+    <td align="center"><sub>Shortcuts you can change, and what happens after each capture</sub></td>
+  </tr>
+</table>
 
 ## Default shortcuts
 
