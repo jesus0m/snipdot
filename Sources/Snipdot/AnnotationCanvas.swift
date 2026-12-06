@@ -21,12 +21,15 @@ struct AnnotationCanvas: View {
             Canvas { context, _ in
                 context.scaleBy(x: zoom, y: zoom)
                 let imageRect = CGRect(origin: .zero, size: size)
-                let pixelated = context.resolve(Image(decorative: model.pixelated, scale: model.scale))
+                let images = RedactImages(
+                    blurred: context.resolve(Image(decorative: model.blurred, scale: model.scale)),
+                    pixelated: context.resolve(Image(decorative: model.pixelated, scale: model.scale)))
+                drawSpotlights(in: context, imageRect: imageRect)
                 for a in model.annotations where !(interactive && a.id == model.editingTextID) {
-                    a.draw(in: context, pixelated: pixelated, imageRect: imageRect)
+                    a.draw(in: context, redact: images, imageRect: imageRect)
                 }
                 if let draft = model.draft {
-                    draft.draw(in: context, pixelated: pixelated, imageRect: imageRect)
+                    draft.draw(in: context, redact: images, imageRect: imageRect)
                 }
                 if interactive {
                     drawSelection(in: context)
@@ -103,11 +106,25 @@ struct AnnotationCanvas: View {
         }
     }
 
+    /// Dims everything except the spotlight areas (all of them at once).
+    private func drawSpotlights(in context: GraphicsContext, imageRect: CGRect) {
+        var spots = model.annotations.filter { $0.kind == .spotlight }
+        if let draft = model.draft, draft.kind == .spotlight { spots.append(draft) }
+        guard !spots.isEmpty else { return }
+        context.drawLayer { layer in
+            layer.fill(Path(imageRect), with: .color(.black.opacity(0.55)))
+            layer.blendMode = .destinationOut
+            for spot in spots {
+                layer.fill(Path(roundedRect: spot.rect, cornerRadius: 8), with: .color(.black))
+            }
+        }
+    }
+
     private func drawSelection(in context: GraphicsContext) {
         guard let sel = model.selected, sel.id != model.editingTextID, model.draft == nil else { return }
         let accent = Color.accentColor
         let line = 1.2 / zoom
-        if sel.handles.isEmpty || sel.kind == .pixelate || sel.kind == .highlighter {
+        if sel.handles.isEmpty || sel.kind.isArea || sel.kind == .pixelate {
             let r = sel.bounds.insetBy(dx: -4 / zoom, dy: -4 / zoom)
             context.stroke(Path(roundedRect: r, cornerRadius: 4 / zoom), with: .color(accent),
                            style: StrokeStyle(lineWidth: line, dash: [4 / zoom, 3 / zoom]))

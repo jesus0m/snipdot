@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum Tool: String, CaseIterable, Identifiable {
-    case select, arrow, line, rectangle, ellipse, pen, highlighter, text, counter, pixelate, crop
+    case select, arrow, line, rectangle, ellipse, pen, highlighter, text, counter, spotlight, pixelate, blurBrush, crop
 
     var id: String { rawValue }
 
@@ -17,7 +17,9 @@ enum Tool: String, CaseIterable, Identifiable {
         case .highlighter: "highlighter"
         case .text: "textformat"
         case .counter: "1.circle"
+        case .spotlight: "flashlight.on.fill"
         case .pixelate: "checkerboard.rectangle"
+        case .blurBrush: "paintbrush.pointed"
         case .crop: "crop"
         }
     }
@@ -33,7 +35,9 @@ enum Tool: String, CaseIterable, Identifiable {
         case .highlighter: "h"
         case .text: "t"
         case .counter: "n"
+        case .spotlight: "s"
         case .pixelate: "b"
+        case .blurBrush: "u"
         case .crop: "c"
         }
     }
@@ -49,7 +53,9 @@ enum Tool: String, CaseIterable, Identifiable {
         case .highlighter: String(localized: "Highlighter")
         case .text: String(localized: "Text")
         case .counter: String(localized: "Step Counter")
-        case .pixelate: String(localized: "Pixelate")
+        case .spotlight: String(localized: "Spotlight")
+        case .pixelate: String(localized: "Blur Area")
+        case .blurBrush: String(localized: "Blur Brush")
         case .crop: String(localized: "Crop")
         }
     }
@@ -64,7 +70,9 @@ enum Tool: String, CaseIterable, Identifiable {
         case .highlighter: .highlighter
         case .text: .text
         case .counter: .counter
+        case .spotlight: .spotlight
         case .pixelate: .pixelate
+        case .blurBrush: .blurBrush
         case .select, .crop: nil
         }
     }
@@ -72,15 +80,41 @@ enum Tool: String, CaseIterable, Identifiable {
     static let groups: [[Tool]] = [
         [.select],
         [.arrow, .line, .rectangle, .ellipse, .pen, .highlighter],
-        [.text, .counter],
-        [.pixelate, .crop],
+        [.text, .counter, .spotlight],
+        [.pixelate, .blurBrush, .crop],
     ]
 }
 
 enum AnnotationKind {
-    case arrow, line, rectangle, ellipse, pen, highlighter, text, counter, pixelate
+    case arrow, line, rectangle, ellipse, pen, highlighter, text, counter, pixelate, blurBrush, spotlight
 
-    var isArea: Bool { self == .highlighter || self == .pixelate }
+    var isArea: Bool { self == .highlighter || self == .pixelate || self == .spotlight }
+    var isRedaction: Bool { self == .pixelate || self == .blurBrush }
+}
+
+enum RedactStyle: String, CaseIterable, Identifiable {
+    case blur, pixelate, blackout
+    var id: String { rawValue }
+    var symbol: String {
+        switch self {
+        case .blur: "drop.fill"
+        case .pixelate: "checkerboard.rectangle"
+        case .blackout: "rectangle.fill"
+        }
+    }
+    var title: String {
+        switch self {
+        case .blur: String(localized: "Blur")
+        case .pixelate: String(localized: "Pixelate")
+        case .blackout: String(localized: "Black Out")
+        }
+    }
+}
+
+/// Pre-rendered versions of the screenshot used by the redaction tools.
+struct RedactImages {
+    var blurred: GraphicsContext.ResolvedImage?
+    var pixelated: GraphicsContext.ResolvedImage?
 }
 
 enum Handle: Equatable {
@@ -97,6 +131,7 @@ struct Annotation: Identifiable, Equatable {
     var width: CGFloat
     var text = ""
     var number = 0
+    var redact: RedactStyle = .blur
 
     var rect: CGRect {
         CGRect(x: min(start.x, end.x), y: min(start.y, end.y),
@@ -105,6 +140,7 @@ struct Annotation: Identifiable, Equatable {
 
     var fontSize: CGFloat { 12 + width * 3 }
     var counterRadius: CGFloat { 10 + width * 1.6 }
+    var brushWidth: CGFloat { width * 6 }
 
     static func nsFont(size: CGFloat) -> NSFont {
         let base = NSFont.systemFont(ofSize: size, weight: .bold)
@@ -122,15 +158,16 @@ struct Annotation: Identifiable, Equatable {
 
     var bounds: CGRect {
         switch kind {
-        case .pen:
+        case .pen, .blurBrush:
             guard let first = points.first else { return .zero }
             var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
             for p in points {
                 minX = min(minX, p.x); maxX = max(maxX, p.x)
                 minY = min(minY, p.y); maxY = max(maxY, p.y)
             }
+            let w = kind == .blurBrush ? brushWidth : width
             return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
-                .insetBy(dx: -width / 2, dy: -width / 2)
+                .insetBy(dx: -w / 2, dy: -w / 2)
         case .text:
             return CGRect(origin: start, size: textSize)
         case .counter:
@@ -147,7 +184,7 @@ struct Annotation: Identifiable, Equatable {
         switch kind {
         case .line, .arrow:
             return [(.start, start), (.end, end)]
-        case .rectangle, .ellipse, .highlighter, .pixelate:
+        case .rectangle, .ellipse, .highlighter, .pixelate, .spotlight:
             let r = rect
             return [(.corner(0), CGPoint(x: r.minX, y: r.minY)), (.corner(1), CGPoint(x: r.maxX, y: r.minY)),
                     (.corner(2), CGPoint(x: r.maxX, y: r.maxY)), (.corner(3), CGPoint(x: r.minX, y: r.maxY))]
@@ -194,25 +231,35 @@ struct Annotation: Identifiable, Equatable {
             let d = sqrt(nx * nx + ny * ny)
             let tolN = (width / 2 + tol) / min(r.width / 2, r.height / 2)
             return abs(d - 1) <= tolN
-        case .pen:
-            if points.count == 1 { return hypot(p.x - points[0].x, p.y - points[0].y) <= width / 2 + tol }
+        case .pen, .blurBrush:
+            let w = kind == .blurBrush ? brushWidth : width
+            if points.count == 1 { return hypot(p.x - points[0].x, p.y - points[0].y) <= w / 2 + tol }
             return zip(points, points.dropFirst()).contains {
-                Geometry.distance(p, segment: $0, $1) <= width / 2 + tol
+                Geometry.distance(p, segment: $0, $1) <= w / 2 + tol
             }
-        case .text, .counter, .highlighter, .pixelate:
+        case .text, .counter, .highlighter, .pixelate, .spotlight:
             return bounds.insetBy(dx: -tol, dy: -tol).contains(p)
         }
     }
 
     // MARK: Drawing
 
-    func draw(in context: GraphicsContext, pixelated: GraphicsContext.ResolvedImage?, imageRect: CGRect) {
+    func draw(in context: GraphicsContext, redact images: RedactImages, imageRect: CGRect) {
         switch kind {
-        case .pixelate:
-            guard let pixelated else { return }
+        case .spotlight:
+            break // drawn together by the canvas
+        case .pixelate, .blurBrush:
+            let shape: Path = kind == .pixelate
+                ? Path(rect)
+                : Geometry.smoothPath(points).strokedPath(StrokeStyle(lineWidth: brushWidth, lineCap: .round, lineJoin: .round))
+            if redact == .blackout {
+                context.fill(shape, with: .color(.black))
+                return
+            }
+            guard let image = redact == .blur ? images.blurred : images.pixelated else { return }
             var ctx = context
-            ctx.clip(to: Path(rect))
-            ctx.draw(pixelated, in: imageRect)
+            ctx.clip(to: shape)
+            ctx.draw(image, in: imageRect)
         case .highlighter:
             context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(color.opacity(0.4)))
         default:
@@ -254,7 +301,7 @@ struct Annotation: Identifiable, Equatable {
             ctx.draw(Text(verbatim: "\(number)").font(.system(size: r * 1.15, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white),
                      at: start, anchor: .center)
-        case .highlighter, .pixelate:
+        case .highlighter, .pixelate, .blurBrush, .spotlight:
             break
         }
     }

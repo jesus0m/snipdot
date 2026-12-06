@@ -31,7 +31,9 @@ for lproj in Resources/*.lproj; do cp -R "$lproj" "$APP/Contents/Resources/"; do
 printf "APPL????" > "$APP/Contents/PkgInfo"
 
 echo "▸ Signing (${SIGN_IDENTITY:-ad-hoc})"
-codesign --force --options runtime --timestamp=none --sign "${SIGN_IDENTITY:--}" "$APP"
+KEYCHAIN_ARGS=()
+if [ -n "${SIGN_KEYCHAIN:-}" ]; then KEYCHAIN_ARGS=(--keychain "$SIGN_KEYCHAIN"); fi
+codesign --force --options runtime --timestamp=none ${KEYCHAIN_ARGS[@]+"${KEYCHAIN_ARGS[@]}"} --sign "${SIGN_IDENTITY:--}" "$APP"
 codesign --verify --strict "$APP"
 
 echo "▸ Creating DMG"

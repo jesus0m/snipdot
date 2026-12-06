@@ -56,7 +56,9 @@ struct SettingsView: View {
             }
 
             Section("After capturing") {
-                Toggle("Open the editor", isOn: $settings.openEditor)
+                Picker("Then show", selection: $settings.afterCapture) {
+                    ForEach(AfterCaptureAction.allCases) { Text(verbatim: $0.title).tag($0) }
+                }
                 Toggle("Copy to clipboard", isOn: $settings.copyToClipboard)
                 Toggle("Save to folder", isOn: $settings.saveToFolder)
                 Toggle("Play shutter sound", isOn: $settings.playSound)
@@ -81,6 +83,14 @@ struct SettingsView: View {
 
             Section("General") {
                 Toggle("Launch at login", isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin))
+                LabeledContent {
+                    Button("Check Now") { Task { await Updater.shared.check(userInitiated: true) } }
+                } label: {
+                    Toggle("Check for updates automatically", isOn: Binding(get: { settings.checkUpdates }, set: {
+                        settings.checkUpdates = $0
+                        Updater.shared.start()
+                    }))
+                }
             }
 
             Section {
@@ -93,8 +103,9 @@ struct SettingsView: View {
                         Text("Free and open source. No accounts, no tracking.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
-                        Link(destination: URL(string: "https://github.com/jesus0m/snipdot")!) {
-                            Text(verbatim: "github.com/jesus0m/snipdot")
+                        HStack(spacing: 12) {
+                            Link(destination: Links.github) { Text(verbatim: "GitHub") }
+                            Link(destination: Links.kofi) { Text("Buy me a coffee on Ko-fi ☕️") }
                         }
                         .font(.callout)
                     }

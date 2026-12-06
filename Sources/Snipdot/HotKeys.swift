@@ -101,7 +101,7 @@ enum KeyNames {
 }
 
 enum HotKeyAction: String, CaseIterable, Identifiable, Codable {
-    case captureArea, captureScreen, captureText, pinArea, reopenLast
+    case captureArea, captureScreen, captureText, pinArea, capturePreviousArea, pickColor, reopenLast
 
     var id: String { rawValue }
 
@@ -111,6 +111,8 @@ enum HotKeyAction: String, CaseIterable, Identifiable, Codable {
         case .captureScreen: String(localized: "Capture Screen")
         case .captureText: String(localized: "Capture Text (OCR)")
         case .pinArea: String(localized: "Capture & Pin")
+        case .capturePreviousArea: String(localized: "Capture Previous Area")
+        case .pickColor: String(localized: "Pick Color")
         case .reopenLast: String(localized: "Reopen Last Capture")
         }
     }
@@ -121,6 +123,8 @@ enum HotKeyAction: String, CaseIterable, Identifiable, Codable {
         case .captureScreen: "display"
         case .captureText: "text.viewfinder"
         case .pinArea: "pin"
+        case .capturePreviousArea: "arrow.counterclockwise.square"
+        case .pickColor: "eyedropper"
         case .reopenLast: "clock.arrow.circlepath"
         }
     }

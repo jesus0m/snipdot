@@ -62,6 +62,14 @@ enum Pixelator {
             .cropped(to: input.extent)
         return context.createCGImage(output, from: input.extent) ?? image
     }
+
+    static func blur(_ image: CGImage, scale: CGFloat) -> CGImage {
+        let input = CIImage(cgImage: image)
+        let output = input.clampedToExtent()
+            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 14 * scale])
+            .cropped(to: input.extent)
+        return context.createCGImage(output, from: input.extent) ?? image
+    }
 }
 
 @MainActor
@@ -69,6 +77,7 @@ enum Pixelator {
 final class EditorModel {
     private(set) var baseImage: CGImage
     private(set) var pixelated: CGImage
+    private(set) var blurred: CGImage
     let scale: CGFloat
 
     var annotations: [Annotation] = []
@@ -85,6 +94,9 @@ final class EditorModel {
     }
     var strokeWidth: CGFloat = Palette.widths[1] {
         didSet { updateSelection { $0.width = strokeWidth } }
+    }
+    var redactStyle: RedactStyle = .blur {
+        didSet { updateSelection { if $0.kind.isRedaction { $0.redact = redactStyle } } }
     }
     var backdrop: BackdropStyle?
     var selectedID: UUID?
@@ -104,6 +116,7 @@ final class EditorModel {
         var annotations: [Annotation]
         var baseImage: CGImage
         var pixelated: CGImage
+        var blurred: CGImage
     }
 
     private enum DragOp {
@@ -118,6 +131,7 @@ final class EditorModel {
         baseImage = capture.image
         scale = capture.scale
         pixelated = Pixelator.pixelate(capture.image, scale: capture.scale)
+        blurred = Pixelator.blur(capture.image, scale: capture.scale)
     }
 
     // MARK: Geometry
@@ -151,7 +165,9 @@ final class EditorModel {
 
     // MARK: History
 
-    private var snapshot: Snapshot { Snapshot(annotations: annotations, baseImage: baseImage, pixelated: pixelated) }
+    private var snapshot: Snapshot {
+        Snapshot(annotations: annotations, baseImage: baseImage, pixelated: pixelated, blurred: blurred)
+    }
 
     func pushUndo() {
         undoStack.append(snapshot)
@@ -164,6 +180,7 @@ final class EditorModel {
         annotations = s.annotations
         baseImage = s.baseImage
         pixelated = s.pixelated
+        blurred = s.blurred
         if let id = selectedID, !annotations.contains(where: { $0.id == id }) { selectedID = nil }
         historyVersion += 1
     }
@@ -246,6 +263,7 @@ final class EditorModel {
         pushUndo()
         baseImage = cropped
         pixelated = Pixelator.pixelate(cropped, scale: scale)
+        blurred = Pixelator.blur(cropped, scale: scale)
         let offset = CGSize(width: -px.minX / scale, height: -px.minY / scale)
         annotations = annotations.map { var a = $0; a.offset(by: offset); return a }
         cropRect = nil
@@ -328,7 +346,7 @@ final class EditorModel {
             return
         }
         guard let kind = tool.annotationKind else { dragOp = .none; return }
-        draft = Annotation(kind: kind, start: p, end: p, points: [p], color: color, width: strokeWidth)
+        draft = Annotation(kind: kind, start: p, end: p, points: [p], color: color, width: strokeWidth, redact: redactStyle)
         dragOp = .draw
     }
 
@@ -339,7 +357,7 @@ final class EditorModel {
             break
         case .draw:
             guard var d = draft else { return }
-            if d.kind == .pen {
+            if d.kind == .pen || d.kind == .blurBrush {
                 if let last = d.points.last, hypot(last.x - p.x, last.y - p.y) < 0.8 { return }
                 d.points.append(p)
             } else if shift {
@@ -381,7 +399,7 @@ final class EditorModel {
 
     func dragEnded() {
         if case .draw = dragOp, let d = draft {
-            let valid = d.kind == .pen ? d.points.count > 1 : hypot(d.end.x - d.start.x, d.end.y - d.start.y) >= 4
+            let valid = (d.kind == .pen || d.kind == .blurBrush) ? d.points.count > 1 : hypot(d.end.x - d.start.x, d.end.y - d.start.y) >= 4
             if valid {
                 pushUndo()
                 annotations.append(d)

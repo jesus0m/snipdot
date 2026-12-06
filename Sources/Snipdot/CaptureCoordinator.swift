@@ -11,6 +11,7 @@ final class CaptureCoordinator {
     private var busy = false
     private var previousApp: NSRunningApplication?
     private(set) var lastCapture: Capture?
+    private var lastArea: (displayID: CGDirectDisplayID, rect: CGRect)?
 
     func perform(_ action: HotKeyAction) {
         switch action {
@@ -18,6 +19,8 @@ final class CaptureCoordinator {
         case .captureScreen: captureScreen()
         case .captureText: captureArea(.text)
         case .pinArea: captureArea(.pin)
+        case .capturePreviousArea: capturePreviousArea()
+        case .pickColor: pickColor()
         case .reopenLast: reopenLast()
         }
     }
@@ -57,6 +60,59 @@ final class CaptureCoordinator {
                 guard let frozen = try await ScreenCapturer.captureDisplays(only: [screen]).first else { return }
                 deliver(Capture(image: frozen.image, scale: frozen.scale), purpose: .edit)
             } catch {
+                report(error)
+            }
+        }
+    }
+
+    /// Captures the same rectangle as last time, without showing the overlay.
+    func capturePreviousArea() {
+        guard let area = lastArea else { captureArea(.edit); return }
+        guard !busy else { return }
+        busy = true
+        rememberFrontApp()
+        Task {
+            defer { busy = false }
+            guard await ensurePermission() else { return }
+            do {
+                let screen = NSScreen.screens.first { $0.displayID == area.displayID } ?? NSScreen.screens[0]
+                guard let frozen = try await ScreenCapturer.captureDisplays(only: [screen]).first else { return }
+                let s = frozen.scale
+                let px = CGRect(x: area.rect.minX * s, y: area.rect.minY * s,
+                                width: area.rect.width * s, height: area.rect.height * s).integral
+                guard let image = frozen.image.cropping(to: px) else { return }
+                deliver(Capture(image: image, scale: s), purpose: .edit)
+            } catch {
+                report(error)
+            }
+        }
+    }
+
+    /// Eyedropper: click any pixel on screen to copy its hex color.
+    func pickColor() {
+        guard !busy else { return }
+        busy = true
+        rememberFrontApp()
+        Task {
+            guard await ensurePermission() else { busy = false; return }
+            do {
+                let frozen = try await ScreenCapturer.captureDisplays()
+                let session = SelectionSession(frozen: frozen, windows: [], mode: .colorPicker) { [weak self] result in
+                    guard let self else { return }
+                    self.session = nil
+                    self.busy = false
+                    self.restoreFrontApp()
+                    if case .color(let color) = result {
+                        let hex = color.hexString
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(hex, forType: .string)
+                        Toast.show(String(localized: "Color copied"), detail: hex, symbol: "eyedropper.full")
+                    }
+                }
+                self.session = session
+                session.begin()
+            } catch {
+                busy = false
                 report(error)
             }
         }
@@ -113,6 +169,12 @@ final class CaptureCoordinator {
         case .image(let capture):
             busy = false
             deliver(capture, purpose: purpose)
+        case .area(let capture, let displayID, let rect):
+            busy = false
+            lastArea = (displayID, rect)
+            deliver(capture, purpose: purpose)
+        case .color:
+            busy = false
         case .window(let id, let fallback):
             Task {
                 let capture = (try? await ScreenCapturer.captureWindow(id)) ?? fallback
@@ -130,11 +192,13 @@ final class CaptureCoordinator {
             Task { await copyRecognizedText(from: capture.image) }
         case .pin:
             lastCapture = capture
+            CaptureHistory.shared.add(capture)
             playShutter()
             PinController.pin(capture)
             restoreFrontApp()
         case .edit:
             lastCapture = capture
+            CaptureHistory.shared.add(capture)
             playShutter()
             var messages: [String] = []
             if settings.copyToClipboard {
@@ -149,9 +213,13 @@ final class CaptureCoordinator {
                     report(error)
                 }
             }
-            if settings.openEditor {
+            switch settings.afterCapture {
+            case .editor:
                 EditorWindowController.open(capture)
-            } else {
+            case .preview:
+                restoreFrontApp()
+                QuickPreview.show(capture)
+            case .nothing:
                 restoreFrontApp()
                 if !messages.isEmpty { Toast.show(messages.joined(separator: " · "), symbol: "checkmark.circle.fill") }
             }
@@ -159,6 +227,14 @@ final class CaptureCoordinator {
     }
 
     func copyRecognizedText(from image: CGImage) async {
+        // QR codes and barcodes win over plain text.
+        if let codes = try? await DetectBarcodesRequest().perform(on: image),
+           let payload = codes.compactMap(\.payloadString).first, !payload.isEmpty {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(payload, forType: .string)
+            Toast.show(String(localized: "QR code copied"), detail: payload, symbol: "qrcode.viewfinder")
+            return
+        }
         do {
             var request = RecognizeTextRequest()
             request.recognitionLevel = .accurate

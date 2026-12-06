@@ -100,7 +100,7 @@ struct EditorView: View {
         HStack(spacing: 10) {
             GlassEffectContainer(spacing: 10) {
                 HStack(spacing: 10) {
-                    palette
+                    if showsRedactStyles { redactPicker } else { palette }
                     widthPicker
                     backdropMenu
                 }
@@ -216,6 +216,33 @@ struct EditorView: View {
             .help(Text("Custom color"))
         }
         .padding(.horizontal, 10)
+        .frame(height: 40)
+        .glassEffect(.regular, in: .capsule)
+    }
+
+    private var showsRedactStyles: Bool {
+        model.tool == .pixelate || model.tool == .blurBrush || (model.selected?.kind.isRedaction ?? false)
+    }
+
+    private var redactPicker: some View {
+        HStack(spacing: 2) {
+            ForEach(RedactStyle.allCases) { style in
+                let isOn = model.redactStyle == style
+                Button {
+                    model.redactStyle = style
+                } label: {
+                    Label(style.title, systemImage: style.symbol)
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(.horizontal, 10)
+                        .frame(height: 28)
+                        .foregroundStyle(isOn ? Color.white : Color.primary)
+                        .background { if isOn { Capsule().fill(Color.accentColor.gradient) } }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 6)
         .frame(height: 40)
         .glassEffect(.regular, in: .capsule)
     }

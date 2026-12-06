@@ -4,7 +4,13 @@ import SwiftUI
 enum SelectionResult {
     case cancelled
     case image(Capture)
+    case area(Capture, displayID: CGDirectDisplayID, rect: CGRect)
     case window(CGWindowID, fallback: Capture)
+    case color(NSColor)
+}
+
+enum SelectionMode {
+    case capture, colorPicker
 }
 
 private struct LocalWindow {
@@ -23,11 +29,14 @@ final class SelectionSession {
     private var windows: [OverlayWindow] = []
     private let frozen: [FrozenScreen]
     private let windowInfos: [WindowInfo]
+    private let mode: SelectionMode
     private var completion: ((SelectionResult) -> Void)?
 
-    init(frozen: [FrozenScreen], windows: [WindowInfo], completion: @escaping (SelectionResult) -> Void) {
+    init(frozen: [FrozenScreen], windows: [WindowInfo], mode: SelectionMode = .capture,
+         completion: @escaping (SelectionResult) -> Void) {
         self.frozen = frozen
-        self.windowInfos = windows
+        self.windowInfos = mode == .capture ? windows : []
+        self.mode = mode
         self.completion = completion
     }
 
@@ -51,7 +60,7 @@ final class SelectionSession {
             window.isReleasedWhenClosed = false
             window.acceptsMouseMovedEvents = true
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-            window.contentView = OverlayRootView(frame: bounds, frozen: item, windows: local, session: self)
+            window.contentView = OverlayRootView(frame: bounds, frozen: item, windows: local, mode: mode, session: self)
             windows.append(window)
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -74,8 +83,9 @@ final class SelectionSession {
 private final class OverlayRootView: NSView {
     let drawView: OverlayDrawView
 
-    init(frame: NSRect, frozen: FrozenScreen, windows: [LocalWindow], session: SelectionSession) {
-        drawView = OverlayDrawView(frame: CGRect(origin: .zero, size: frame.size), frozen: frozen, windows: windows, session: session)
+    init(frame: NSRect, frozen: FrozenScreen, windows: [LocalWindow], mode: SelectionMode, session: SelectionSession) {
+        drawView = OverlayDrawView(frame: CGRect(origin: .zero, size: frame.size), frozen: frozen, windows: windows,
+                                   mode: mode, session: session)
         super.init(frame: frame)
         wantsLayer = true
         layer?.contents = frozen.image
@@ -83,7 +93,7 @@ private final class OverlayRootView: NSView {
         drawView.autoresizingMask = [.width, .height]
         addSubview(drawView)
 
-        let hint = PassthroughHostingView(rootView: OverlayHint())
+        let hint = PassthroughHostingView(rootView: OverlayHint(mode: mode))
         hint.frame.size = hint.fittingSize
         hint.frame.origin = CGPoint(x: (frame.width - hint.frame.width) / 2, y: 56)
         hint.autoresizingMask = [.minXMargin, .maxXMargin]
@@ -98,10 +108,16 @@ private final class PassthroughHostingView<Content: View>: NSHostingView<Content
 }
 
 private struct OverlayHint: View {
+    let mode: SelectionMode
+
     var body: some View {
         HStack(spacing: 14) {
-            Label("Drag to capture an area", systemImage: "rectangle.dashed")
-            Label("Click a window", systemImage: "macwindow")
+            if mode == .colorPicker {
+                Label("Click to copy the color", systemImage: "eyedropper")
+            } else {
+                Label("Drag to capture an area", systemImage: "rectangle.dashed")
+                Label("Click a window", systemImage: "macwindow")
+            }
             Label("Esc to cancel", systemImage: "escape")
         }
         .font(.system(size: 12, weight: .medium))
@@ -115,15 +131,17 @@ private struct OverlayHint: View {
 private final class OverlayDrawView: NSView {
     private let frozen: FrozenScreen
     private let windows: [LocalWindow]
+    private let mode: SelectionMode
     private weak var session: SelectionSession?
     private var mouse: CGPoint?
     private var dragStart: CGPoint?
     private var dragCurrent: CGPoint?
     private var hover: LocalWindow?
 
-    init(frame: NSRect, frozen: FrozenScreen, windows: [LocalWindow], session: SelectionSession) {
+    init(frame: NSRect, frozen: FrozenScreen, windows: [LocalWindow], mode: SelectionMode, session: SelectionSession) {
         self.frozen = frozen
         self.windows = windows
+        self.mode = mode
         self.session = session
         super.init(frame: frame)
         wantsLayer = true
@@ -180,6 +198,10 @@ private final class OverlayDrawView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         let p = point(event)
+        if mode == .colorPicker {
+            if let color = color(at: p) { session?.finish(.color(color)) }
+            return
+        }
         dragStart = p
         dragCurrent = p
         needsDisplay = true
@@ -198,7 +220,7 @@ private final class OverlayDrawView: NSView {
         dragCurrent = nil
         let rect = Self.rect(start, current)
         if rect.width >= 4, rect.height >= 4 {
-            session?.finish(.image(crop(rect)))
+            session?.finish(.area(crop(rect), displayID: frozen.screen.displayID ?? 0, rect: rect))
         } else if let hover {
             session?.finish(.window(hover.id, fallback: crop(hover.rect)))
         } else {
@@ -210,6 +232,19 @@ private final class OverlayDrawView: NSView {
 
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { session?.finish(.cancelled) } else { super.keyDown(with: event) }
+    }
+
+    private func color(at p: CGPoint) -> NSColor? {
+        let s = frozen.scale
+        let x = min(max(Int(p.x * s), 0), frozen.image.width - 1)
+        let y = min(max(Int(p.y * s), 0), frozen.image.height - 1)
+        guard let pixel = frozen.image.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)),
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        var data = [UInt8](repeating: 0, count: 4)
+        guard let ctx = CGContext(data: &data, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return NSColor(srgbRed: CGFloat(data[0]) / 255, green: CGFloat(data[1]) / 255, blue: CGFloat(data[2]) / 255, alpha: 1)
     }
 
     private func crop(_ rect: CGRect) -> Capture {
@@ -240,9 +275,11 @@ private final class OverlayDrawView: NSView {
         let dim = CGMutablePath()
         dim.addRect(bounds)
         if let focus { dim.addRect(focus) }
-        ctx.addPath(dim)
-        ctx.setFillColor(NSColor.black.withAlphaComponent(0.34).cgColor)
-        ctx.fillPath(using: .evenOdd)
+        if mode == .capture {
+            ctx.addPath(dim)
+            ctx.setFillColor(NSColor.black.withAlphaComponent(0.34).cgColor)
+            ctx.fillPath(using: .evenOdd)
+        }
 
         if let sel {
             ctx.setStrokeColor(NSColor.black.withAlphaComponent(0.5).cgColor)
@@ -331,7 +368,12 @@ private final class OverlayDrawView: NSView {
         ctx.setLineWidth(3)
         ctx.strokeEllipse(in: r.insetBy(dx: 1.5, dy: 1.5))
 
-        let label = "\(Int(m.x)), \(Int(m.y))" as NSString
+        let label: NSString
+        if mode == .colorPicker, let c = color(at: m) {
+            label = c.hexString as NSString
+        } else {
+            label = "\(Int(m.x)), \(Int(m.y))" as NSString
+        }
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium),
             .foregroundColor: NSColor.white,
@@ -341,5 +383,13 @@ private final class OverlayDrawView: NSView {
         NSColor.black.withAlphaComponent(0.72).setFill()
         NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
         label.draw(at: CGPoint(x: pill.minX + 8, y: pill.minY + 3), withAttributes: attrs)
+    }
+}
+
+extension NSColor {
+    var hexString: String {
+        let c = usingColorSpace(.sRGB) ?? self
+        return String(format: "#%02X%02X%02X", Int((c.redComponent * 255).rounded()),
+                      Int((c.greenComponent * 255).rounded()), Int((c.blueComponent * 255).rounded()))
     }
 }
